@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emory | Behavioral Psychology & Interactive Booth Assessment</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans KR"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        emory: {
+                            950: '#090914',
+                            900: '#101024',
+                            800: '#1A1A38',
+                            700: '#272752',
+                            accent: '#7C3AED', // Deep Violet
+                            gold: '#F59E0B',   // Warm Gold
+                            teal: '#14B8A6',   // Soft Teal
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090914;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(26, 26, 56, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-card {
+            background: rgba(16, 16, 36, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(124, 58, 237, 0.25);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(245, 158, 11, 0.6);
+            transform: translateY(-2px);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090914;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #272752;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7C3AED;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-purple-600 selection:text-white">
+
+    <!-- Ambient Background Effects -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-purple-700/20 rounded-full blur-[120px] animate-pulse-slow"></div>
+        <div class="absolute top-1/2 -right-32 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+        <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="relative z-20 border-b border-white/10 bg-emory-950/80 backdrop-blur-md sticky top-0">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-800 flex items-center justify-center border border-amber-400/40 shadow-lg shadow-purple-900/40 group-hover:scale-105 transition-transform">
+                    <span class="font-serif font-bold text-amber-300 text-xl">E</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-serif font-bold text-lg tracking-wider text-white">EMORY</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Psychology Club</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Behavioral Experiment & Interactive Booth Diagnostics</p>
+                </div>
+            </button>
+
+            <nav class="flex items-center gap-2 sm:gap-3">
+                <button id="nav-test-btn" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-purple-600/20 text-purple-200 border border-purple-500/40 hover:bg-purple-600/30 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                    <span>Booth Assessment</span>
+                </button>
+                <!-- Host-only button kept in Korean -->
+                <button id="nav-guide-btn" onclick="navigateTo('guide')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 hover:text-white flex items-center gap-1.5">
+                    <i data-lucide="book-open" class="w-4 h-4 text-teal-400"></i>
+                    <span class="hidden sm:inline">부원용 30문항 학술 가이드</span>
+                    <span class="sm:hidden">학술 가이드</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+        <!-- ==================== VIEW 1: LANDING / BOOTH START (ENGLISH FOR PARTICIPANTS) ==================== -->
+        <section id="view-home" class="space-y-8 animate-fade-in">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 md:p-12 text-center relative overflow-hidden shadow-2xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-950/90 border border-amber-400/30 text-amber-300 text-xs font-medium mb-6">
+                    <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                    <span>Evidence-Based Cross-Behavioral Pattern Analysis</span>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
+                    Uncover the Hidden Psychological<br class="hidden sm:inline" />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-purple-300 to-teal-300">Mechanisms Behind Your Choices</span>
+                </h1>
+
+                <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8">
+                    Welcome to the <strong class="text-amber-300 font-semibold">Emory</strong> Psychology Club showcase booth!
+                    Grounded in empirical research on cognitive biases, attachment theory, the Big Five, and loss aversion, our engine cross-analyzes your responses to
+                    <span class="text-purple-300 underline decoration-purple-500/50 underline-offset-4">randomly placed Core (Main) Questions</span> alongside everyday behavioral reactions.
+                </p>
+
+                <!-- Mode Selection Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mb-8 text-left">
+                    <!-- Quick Booth Mode (12 Qs) -->
+                    <div onclick="startTest('quick')" class="cursor-pointer glass-card rounded-2xl p-5 sm:p-6 relative group border-2 border-purple-500/40 hover:border-amber-400">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold tracking-wide">BOOTH PICK · ~2 MIN</span>
+                            <div class="w-10 h-10 rounded-full bg-purple-600/30 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                                <i data-lucide="zap" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-1.5">Booth Quick Assessment (12 Questions)</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Randomly embeds <strong class="text-purple-300">5 Core (Main) Questions</strong> at unpredictable positions alongside 7 associative questions to rapidly cross-analyze your core cognitive profile.
+                        </p>
+                    </div>
+
+                    <!-- Deep Full Mode (30 Qs) -->
+                    <div onclick="startTest('full')" class="cursor-pointer glass-card rounded-2xl p-5 sm:p-6 relative group border border-white/15 hover:border-teal-400">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 text-xs font-bold tracking-wide">DEEP LAB · ~5 MIN</span>
+                            <div class="w-10 h-10 rounded-full bg-teal-600/20 flex items-center justify-center group-hover:bg-teal-400 group-hover:text-slate-950 transition-colors">
+                                <i data-lucide="layers" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-1.5">Full Deep Profile (30 Questions)</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Experience all <strong class="text-teal-300">30 research-backed psychology questions</strong> in a randomized sequence to map your 5 psychological dimensions and defense mechanisms in high resolution.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Club Host Quick Access (Kept in Korean for Booth Hosts) -->
+                <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-slate-400">
+                    <span>동아리 부스 호스트(운영진)이신가요?</span>
+                    <button onclick="navigateTo('guide')" class="text-amber-300 hover:text-amber-200 font-semibold inline-flex items-center gap-1 underline underline-offset-4">
+                        <span>30개 질문의 심리학 문헌 근거 및 답변별 해석표 열람하기</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Psychological Frameworks Banner -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <p class="text-amber-400 font-serif font-bold text-base mb-0.5">Kahneman & Tversky</p>
+                    <p class="text-[11px] text-slate-400">Prospect Theory · Loss Aversion · Dual Process</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <p class="text-purple-400 font-serif font-bold text-base mb-0.5">Costa & McCrae</p>
+                    <p class="text-[11px] text-slate-400">Five-Factor Personality Model (Big Five)</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <p class="text-teal-400 font-serif font-bold text-base mb-0.5">Bowlby & Ainsworth</p>
+                    <p class="text-[11px] text-slate-400">Adult Attachment & Interpersonal Schemas</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <p class="text-indigo-300 font-serif font-bold text-base mb-0.5">Festinger & Rotter</p>
+                    <p class="text-[11px] text-slate-400">Cognitive Dissonance · Locus of Control</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: INTERACTIVE QUIZ ENGINE ==================== -->
+        <section id="view-quiz" class="hidden space-y-6">
+            <!-- Progress & Meta Header -->
+            <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between text-xs sm:text-sm">
+                    <div class="flex items-center gap-2">
+                        <span id="quiz-mode-badge" class="px-2.5 py-0.5 rounded-md bg-purple-600/30 text-purple-200 font-semibold border border-purple-500/30">Booth Quick Assessment</span>
+                        <span id="quiz-main-indicator" class="hidden px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40 flex items-center gap-1">
+                            <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                            <span>CORE MAIN QUESTION</span>
+                        </span>
+                    </div>
+                    <div class="font-mono text-slate-300">
+                        <span id="quiz-current-num" class="text-amber-400 font-bold text-base">1</span>
+                        <span class="text-slate-500">/</span>
+                        <span id="quiz-total-num">12</span>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-emory-950 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-purple-500 via-amber-400 to-teal-400 transition-all duration-300 rounded-full" style="width: 8%;"></div>
+                </div>
+            </div>
+
+            <!-- Question Card (English for Participants) -->
+            <div id="question-container" class="glass-panel rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl border border-white/15">
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span id="q-category-tag" class="text-xs font-medium px-3 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-500/30">
+                        Cognitive Bias · Decision Making
+                    </span>
+                    <span id="q-id-tag" class="text-xs font-mono text-slate-500">#Q01</span>
+                </div>
+
+                <h2 id="q-text" class="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug mb-8">
+                    Question prompt appears here.
+                </h2>
+
+                <!-- Options List -->
+                <div id="q-options" class="space-y-3.5">
+                    <!-- Dynamic buttons injected here -->
+                </div>
+
+                <!-- Navigation & Host Hint Toggle -->
+                <div class="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <button onclick="prevQuestion()" id="btn-prev-q" class="text-xs sm:text-sm text-slate-400 hover:text-white inline-flex items-center gap-1.5 disabled:opacity-30 disabled:pointer-events-none">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Previous Question</span>
+                    </button>
+
+                    <!-- Host-only button kept in Korean -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleStaffNote()" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-amber-300/90 border border-amber-500/20 inline-flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            <span>부스 진행자용 이론 힌트 보기</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Collapsible Host Note (Korean Academic Basis for Booth Host) -->
+                <div id="staff-live-note" class="hidden mt-4 p-4 rounded-2xl bg-emory-950/90 border border-amber-500/30 text-xs sm:text-sm text-slate-300 space-y-1.5">
+                    <div class="flex items-center gap-1.5 text-amber-400 font-bold">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <span id="note-theory-title">이론 명칭</span>
+                    </div>
+                    <p id="note-theory-desc" class="text-slate-400 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: CROSS-CORRELATION RESULT REPORT ==================== -->
+        <section id="view-result" class="hidden space-y-6 pb-12">
+            <!-- Top Archetype Hero Card (English for Participant) -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden border-2 border-amber-400/40 shadow-2xl">
+                <div class="absolute top-0 right-0 px-4 py-1.5 bg-gradient-to-l from-amber-500/30 to-transparent text-amber-300 text-xs font-mono font-bold rounded-bl-2xl">
+                    EMORY PSYCHOLOGICAL PROFILE
+                </div>
+
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-600/30 border border-purple-400/40 text-purple-200 text-xs font-semibold">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                            <span id="res-subtitle">Core Main Questions × Everyday Responses Cross-Analysis</span>
+                        </div>
+                        <h1 id="res-archetype-title" class="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-white to-purple-300">
+                            Intuitive Insight Strategist
+                        </h1>
+                        <p id="res-summary" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                            Your cross-correlated psychological profile summary will appear here.
+                        </p>
+                    </div>
+
+                    <!-- Archetype Badge Visual -->
+                    <div class="shrink-0 flex flex-col items-center justify-center p-5 rounded-2xl bg-emory-950/80 border border-white/10 min-w-[160px]">
+                        <div id="res-icon-box" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-purple-600 flex items-center justify-center text-slate-950 mb-2 shadow-lg">
+                            <i data-lucide="compass" class="w-9 h-9"></i>
+                        </div>
+                        <span class="text-[11px] text-slate-400 uppercase tracking-wider">Dominant Trait</span>
+                        <span id="res-dominant-trait" class="text-sm font-bold text-amber-300 mt-0.5">Strategic Intuition</span>
+                    </div>
+                </div>
+
+                <!-- Booth Staff Spoken Script Box (Korean Host Briefing) -->
+                <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-950/90 to-indigo-950/90 border border-purple-400/30 flex items-start gap-3.5">
+                    <div class="p-2 rounded-xl bg-amber-500/20 text-amber-300 shrink-0 mt-0.5">
+                        <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">Emory 부스 호스트용 한 줄 브리핑 코멘트</p>
+                        <p id="res-staff-comment" class="text-sm sm:text-base text-white font-medium leading-relaxed">
+                            "참여자님은 위기 순간엔 냉철하게 계산하지만, 가까운 사람 앞에서는 의외로 무장해제되는 반전 매력의 소유자시네요!"
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid: 5 Psychological Dimensions & Cross-Correlation Insights -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left 5 Cols: 5-Axis Psychological Metrics -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 flex flex-col justify-between space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-1">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5 text-teal-400"></i>
+                            <span>5 Core Psychological Dimensions</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-6">Weighted by Core Main questions (1.8x) combined with everyday responses.</p>
+
+                        <div id="res-bars-container" class="space-y-4">
+                            <!-- Bars injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-emory-950/70 border border-white/10 text-xs text-slate-400 leading-relaxed">
+                        <strong class="text-slate-200">How We Score It:</strong> Instead of just adding up points, we compare how you answer randomly placed Main questions against your everyday habits to spot consistency and clever plot twists.
+                    </div>
+                </div>
+
+                <!-- Right 7 Cols: Cross-Correlation Deep Analysis -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-1">
+                            <i data-lucide="git-merge" class="w-5 h-5 text-amber-400"></i>
+                            <span>Main Question × Everyday Response Cross-Analysis</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">See how your choices on key Main questions connect with your everyday reactions.</p>
+                    </div>
+
+                    <div id="res-correlations-list" class="space-y-4">
+                        <!-- Dynamic Cross-Correlation Cards injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selected Main Questions Breakdown -->
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="star" class="w-5 h-5 text-amber-400 fill-amber-400"></i>
+                    <span>Randomly Placed Main Questions in Your Session</span>
+                </h3>
+                <div id="res-main-questions-review" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Main question review cards -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                <button onclick="copyResultSummary()" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/20 flex items-center gap-2 transition-all">
+                    <i data-lucide="copy" class="w-4 h-4 text-amber-300"></i>
+                    <span>Copy Result Summary</span>
+                </button>
+                <button onclick="startTest('quick')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-purple-900/40 flex items-center gap-2 transition-all">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>New Booth Round (Fresh Random Order)</span>
+                </button>
+                <button onclick="navigateTo('guide')" class="px-6 py-3.5 rounded-2xl bg-emory-800 hover:bg-emory-700 text-teal-300 font-semibold text-sm border border-teal-500/30 flex items-center gap-2 transition-all">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>부원용 30문항 학술 가이드 보기</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: STAFF PSYCHOLOGY ENCYCLOPEDIA (30 QUESTIONS) ==================== -->
+        <section id="view-guide" class="hidden space-y-6 pb-12">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-400 uppercase tracking-wider mb-1">
+                            <i data-lucide="library" class="w-4 h-4"></i>
+                            <span>EMORY STAFF HANDBOOK</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">심리학 근거 기반 30문항 마스터 가이드</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            부스 운영 중 참여자에게 각 질문의 학술적 배경과 선택지별 심리 해석을 설명할 때 활용하세요. (문항은 중고등학생 눈높이 영어로 구성됨)
+                        </p>
+                    </div>
+                    <button onclick="navigateTo('home')" class="self-start md:self-center px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>참여자 테스트로 돌아가기</span>
+                    </button>
+                </div>
+
+                <!-- Search & Filter Controls -->
+                <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="guide-search" oninput="renderGuideList()" placeholder="질문 키워드, 심리학자(예: Kahneman), 이론명 검색..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-emory-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
+                        <button onclick="setGuideFilter('all')" id="filter-all" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap">전체 (30문항)</button>
+                        <button onclick="setGuideFilter('main')" id="filter-main" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-amber-300 border border-amber-500/30 whitespace-nowrap">핵심 질문 (Main 10)</button>
+                        <button onclick="setGuideFilter('sub')" id="filter-sub" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10 whitespace-nowrap">연관 질문 (Sub 20)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 30 Questions Accordion / Cards -->
+            <div id="guide-list-container" class="space-y-4">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="px-5 py-3 rounded-2xl bg-emory-800 border border-amber-400/50 text-white text-sm font-medium shadow-2xl flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+            <span id="toast-msg">메시지</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * EMORY PSYCHOLOGY CLUB: 30 SCIENTIFICALLY GROUNDED QUESTIONS DATASET
+         * (Middle & High School Level English Questions & Choices)
+         * ============================================================================
+         * 5 Core Dimensions Measured:
+         * - intuition (창의적 직관 & 개방성 - Creative Intuition & Openness)
+         * - logic (논리적 분석 & 내적 통제소재 - Analytical Thinking & Internal Locus)
+         * - empathy (정서적 공감 & 관계/애착 조율 - Empathy & Relationship/Attachment)
+         * - boldness (위험 감수 & 행동 추진력 - Risk Tolerance & Action Drive)
+         * - resilience (정서 회복탄력성 & 성숙한 대처 - Emotional Resilience & Coping)
+         */
+        const QUESTIONS_DB = [
+            // -------------------- 10 CORE MAIN QUESTIONS (isMain: true) --------------------
+            {
+                id: 1,
+                isMain: true,
+                category: "전망이론 · 손실회피",
+                displayCategory: "Everyday Choices · Risk & Rewards",
+                theory: "Kahneman & Tversky (1979) - Prospect Theory & Loss Aversion",
+                academicBasis: "대니얼 카너먼과 아모스 트버스키의 전망이론에 따르면, 인간은 같은 크기의 이득보다 손실에서 약 2~2.5배 더 큰 심리적 고통을 느낍니다. 불확실성 앞에서의 선택은 위험 감수 성향과 손실회피 수준을 보여줍니다.",
+                text: "At a school club festival, you get to pick one of two mystery boxes. What do you choose?",
+                options: [
+                    { text: "A sure box that always has a $10 snack or game gift card inside", trait: "logic", score: { logic: 3, resilience: 2 }, insight: "Prefers a sure thing to avoid losing out (Certainty Effect)" },
+                    { text: "A risky box with a 50/50 shot at a $30 prize or getting nothing", trait: "boldness", score: { boldness: 3, intuition: 2 }, insight: "Willing to take a chance for a bigger reward (Risk-Taking Drive)" },
+                    { text: "Pick boxes with a friend and split whatever prizes you get down the middle", trait: "empathy", score: { empathy: 3, resilience: 1 }, insight: "Shares the risk and turns it into a fun team moment" },
+                    { text: "Shake both boxes first to listen to the sound and go with your gut", trait: "intuition", score: { intuition: 3, logic: 1 }, insight: "Reads quick clues and trusts gut instinct in the moment" }
+                ]
+            },
+            {
+                id: 2,
+                isMain: true,
+                category: "성인 애착유형 · 대인도식",
+                displayCategory: "Friendships · Reading the Room",
+                theory: "Bowlby (1969) & Bartholomew (1991) - Adult Attachment Theory",
+                academicBasis: "존 볼비의 애착이론과 바솔로뮤의 4범주 모델은 자기 가치감과 타인 신뢰도에 따라 친밀한 관계에서 생기는 스트레스 대처 방식(안정, 불안, 회피)이 달라짐을 보여줍니다.",
+                text: "Your close friend usually texts a lot, but today they only reply with one-word answers. What pops into your head first?",
+                options: [
+                    { text: "\"They're probably super tired or busy today.\" I tell them to text whenever they're free", trait: "resilience", score: { resilience: 3, empathy: 2 }, insight: "Trusts the friendship and stays calm without jumping to blame" },
+                    { text: "\"Did I say something annoying yesterday?\" I replay our last chats in my head", trait: "empathy", score: { empathy: 3, intuition: 1 }, insight: "Notices small shifts in mood and cares deeply about keeping things good" },
+                    { text: "\"They'll share if they want to.\" I focus on my own stuff and don't push", trait: "logic", score: { logic: 3, boldness: 1 }, insight: "Gives space and keeps emotional boundaries clear" },
+                    { text: "Send a funny meme or a light question to see if they're in the mood to laugh", trait: "intuition", score: { intuition: 3, boldness: 2 }, insight: "Uses a lighthearted nudge to check the vibe without pressure" }
+                ]
+            },
+            {
+                id: 3,
+                isMain: true,
+                category: "통제소재 · 귀인양식",
+                displayCategory: "School & Projects · Handling Setbacks",
+                theory: "Julian Rotter (1966) - Locus of Control Theory",
+                academicBasis: "줄리안 로터의 통제소재 이론은 결과를 자신의 노력과 선택으로 보는 '내적 통제소재'와 운·환경·타인 탓으로 돌리는 '외적 통제소재'를 구분합니다.",
+                text: "Your group project gets a lower grade than you hoped after you put real effort into it. What's your first move?",
+                options: [
+                    { text: "Look closely at the rubric and feedback to fix what we missed next time", trait: "logic", score: { logic: 3, resilience: 2 }, insight: "Focuses on what you can control and improve (Internal Locus)" },
+                    { text: "Cheer up the group so nobody feels bad and suggest grabbing food or taking a break", trait: "empathy", score: { empathy: 3, resilience: 1 }, insight: "Protects team morale and keeps everyone feeling supported" },
+                    { text: "\"Whatever, next time we'll go way bolder!\" Shrug it off and move fast", trait: "boldness", score: { boldness: 3, resilience: 2 }, insight: "Bounces back fast and treats a setback as fuel for the next try" },
+                    { text: "Think through a totally fresh angle or creative twist we didn't try this time", trait: "intuition", score: { intuition: 3, logic: 1 }, insight: "Looks past the setback to imagine a better, more original approach" }
+                ]
+            },
+            {
+                id: 4,
+                isMain: true,
+                category: "자기결정성이론 · 내재동기",
+                displayCategory: "Free Time · What Actually Hooks You",
+                theory: "Deci & Ryan (1985) - Self-Determination Theory (SDT)",
+                academicBasis: "데시와 라이언의 자기결정성이론에 따르면, 인간은 자율성(Autonomy), 유능감(Competence), 관계성(Relatedness)이라는 세 가지 기본 심리 욕구가 충족될 때 깊은 몰입을 경험합니다.",
+                text: "You join a weekend workshop with no grades and no prizes—just for fun. Which one sounds best?",
+                options: [
+                    { text: "Making your own comic, song, playlist, or creative world with zero rules", trait: "intuition", score: { intuition: 3, boldness: 1 }, insight: "Driven by freedom to create and express your own style (Autonomy)" },
+                    { text: "Cracking tough logic puzzles, mysteries, or strategy games", trait: "logic", score: { logic: 3, intuition: 1 }, insight: "Gets a rush from figuring out tricky problems and mastering skills (Competence)" },
+                    { text: "Hanging out and having real, honest talks about life and personality", trait: "empathy", score: { empathy: 3, intuition: 1 }, insight: "Energized by connecting with people and sharing real stories (Relatedness)" },
+                    { text: "Team challenges, escape rooms, or fast-paced games against the clock", trait: "boldness", score: { boldness: 3, resilience: 1 }, insight: "Loves high energy, teamwork, and tackling active challenges" }
+                ]
+            },
+            {
+                id: 5,
+                isMain: true,
+                category: "인지부조화 · 태도변화",
+                displayCategory: "Values vs. Temptation · Tough Calls",
+                theory: "Leon Festinger (1957) - Cognitive Dissonance Theory",
+                academicBasis: "레온 페스팅거의 인지부조화 이론은 자신의 신념과 실제 행동이 충돌할 때 생기는 불편감을 줄이기 위해 사람이 합리화하거나 행동을 바꾸는 과정을 설명합니다.",
+                text: "You care about cutting down on trash, but you spot a super cool limited-edition item wrapped in tons of plastic.",
+                options: [
+                    { text: "Tell yourself you'll keep it forever so it won't end up as trash anyway", trait: "intuition", score: { intuition: 3, boldness: 1 }, insight: "Rewrites the story in your head so your choice feels right" },
+                    { text: "Skip buying it because it goes against what I believe, even if I want it", trait: "logic", score: { logic: 3, resilience: 2 }, insight: "Sticks to your principles even when it takes self-control" },
+                    { text: "Buy it, then make up for it by bringing my reusable bottle everywhere all week", trait: "boldness", score: { boldness: 2, resilience: 2 }, insight: "Balances out a trade-off by taking action somewhere else" },
+                    { text: "Ask a friend, \"Should I get this?\" to talk it through before deciding", trait: "empathy", score: { empathy: 3, logic: 1 }, insight: "Checks in with others to make sense of mixed feelings" }
+                ]
+            },
+            {
+                id: 6,
+                isMain: true,
+                category: "Big Five · 개방성 대 성실성",
+                displayCategory: "New Places · Exploring vs. Planning",
+                theory: "Costa & McCrae (1992) - Five-Factor Model (NEO-PI-R)",
+                academicBasis: "코스타와 맥크레이의 5요인 모델에서 경험에 대한 개방성(Openness)과 성실성(Conscientiousness)은 새로운 환경과 과제를 다루는 핵심 성향 축입니다.",
+                text: "You have a whole day to explore a new city or neighborhood you've never visited. How do you start?",
+                options: [
+                    { text: "Follow the step-by-step plan and must-see spots you mapped out ahead of time", trait: "logic", score: { logic: 3, resilience: 1 }, insight: "Likes clear structure, good prep, and knowing what's next" },
+                    { text: "Put the map away and wander down streets that look interesting", trait: "intuition", score: { intuition: 3, boldness: 2 }, insight: "Curious explorer who loves discovering surprises along the way" },
+                    { text: "Ask a friendly local or shop worker where they actually like to hang out", trait: "empathy", score: { empathy: 3, boldness: 1 }, insight: "Picks up the best tips by talking and connecting with people" },
+                    { text: "Head straight to the highest viewpoint or coolest activity to get pumped up", trait: "boldness", score: { boldness: 3, intuition: 1 }, insight: "Jumps right into high-energy spots to kick off the adventure" }
+                ]
+            },
+            {
+                id: 7,
+                isMain: true,
+                category: "이중처리이론 · 직관 대 숙고",
+                displayCategory: "50/50 Decisions · Head vs. Gut",
+                theory: "Daniel Kahneman (2011) - Dual Process Theory (System 1 vs System 2)",
+                academicBasis: "카너먼의 이중처리이론은 빠르고 자동적인 직관(시스템 1)과 느리고 논리적인 분석(시스템 2)의 균형이 판단과 통찰을 이끈다고 설명합니다.",
+                text: "Two choices look almost tied—both have good and bad sides. How do you make the final call?",
+                options: [
+                    { text: "List the pros and cons and pick whichever side adds up stronger", trait: "logic", score: { logic: 3, resilience: 1 }, insight: "Thinks things through step by step before deciding" },
+                    { text: "Flip a coin and notice which side I secretly hope it lands on while it's in the air", trait: "intuition", score: { intuition: 3, resilience: 2 }, insight: "Listens to your gut feeling the moment real stakes show up" },
+                    { text: "Think about how each choice will affect the people closest to me", trait: "empathy", score: { empathy: 3, logic: 1 }, insight: "Keeps relationships and other people's feelings in mind" },
+                    { text: "Pick the bolder option so I won't look back wondering \"what if?\"", trait: "boldness", score: { boldness: 3, intuition: 1 }, insight: "Chooses the daring path to avoid future regret" }
+                ]
+            },
+            {
+                id: 8,
+                isMain: true,
+                category: "방어기제 · 스트레스 대처",
+                displayCategory: "Oops Moments · Under Pressure",
+                theory: "George Vaillant (1977) - Hierarchy of Defense Mechanisms",
+                academicBasis: "조지 베일런트는 스트레스 상황에서 자아가 사용하는 방어기제를 미성숙·신경증적·성숙한 방어기제(유머, 승화, 이타주의, 억제)로 분류했습니다.",
+                text: "Right before a presentation, your script file disappears! What happens in your head first?",
+                options: [
+                    { text: "\"Okay, freestyle mode activated!\" Crack a joke to loosen up and jot down key words", trait: "resilience", score: { resilience: 3, boldness: 2 }, insight: "Uses humor and a quick mindset shift to stay loose under pressure" },
+                    { text: "Take a breath and check cloud backups, trash, and recent files right away", trait: "logic", score: { logic: 3, resilience: 2 }, insight: "Stays calm and hunts down a practical fix fast" },
+                    { text: "Trust the main story in my head and explain it naturally in my own words", trait: "intuition", score: { intuition: 3, boldness: 1 }, insight: "Adapts smoothly by focusing on the big message instead of memorizing lines" },
+                    { text: "Tell my teammates or audience honestly what happened so we're on the same page", trait: "empathy", score: { empathy: 3, resilience: 1 }, insight: "Stays real and open instead of pretending nothing happened" }
+                ]
+            },
+            {
+                id: 9,
+                isMain: true,
+                category: "도덕심리학 · 공리주의 대 의무론",
+                displayCategory: "Fairness & Rules · tough Trade-Offs",
+                theory: "Joshua Greene (2001) - Dual-Process Theory of Moral Judgment",
+                academicBasis: "조슈아 그린의 도덕심리학 연구는 도덕적 딜레마에서 공감 기반 반응과 전체 효용 계산이 각기 다른 인지 과정을 활성화함을 보여줍니다.",
+                text: "Your club only has enough budget for one of two events this semester. Which do you back?",
+                options: [
+                    { text: "The big event that most members will enjoy and show up for", trait: "logic", score: { logic: 3, boldness: 1 }, insight: "Looks for what works best for the largest group of people" },
+                    { text: "The smaller event that really helps members who might otherwise feel left out", trait: "empathy", score: { empathy: 3, resilience: 1 }, insight: "Cares strongly about making sure nobody gets overlooked" },
+                    { text: "Mix the best parts of both into a fresh new idea that fits the budget", trait: "intuition", score: { intuition: 3, logic: 1 }, insight: "Finds a creative third way instead of an either/or split" },
+                    { text: "Look for extra support or sponsors so we can try to pull off both", trait: "boldness", score: { boldness: 3, resilience: 2 }, insight: "Pushes past limits to find a way to make big plans happen" }
+                ]
+            },
+            {
+                id: 10,
+                isMain: true,
+                category: "사회적 정체성 · 동조와 자율",
+                displayCategory: "Group Chats & Meetings · Speaking Up",
+                theory: "Solomon Asch (1951) - Conformity Experiments",
+                academicBasis: "솔로몬 애쉬의 동조 실험은 다수 의견에 맞추려는 사회적 압력과 소수의 독립적 의견이 집단에 미치는 영향을 보여줍니다.",
+                text: "Everyone in your group agrees on a plan, but you spot a big problem that could trip everyone up.",
+                options: [
+                    { text: "Speak up clearly and point out the issue with solid reasons", trait: "boldness", score: { boldness: 3, logic: 2 }, insight: "Stands by your own observation even when everyone else agrees" },
+                    { text: "Ask a gentle question like, \"This looks great—what if this happens though?\"", trait: "empathy", score: { empathy: 3, intuition: 1 }, insight: "Brings up a tough point kindly so nobody feels attacked" },
+                    { text: "Message the group leader privately afterward with a clear fix", trait: "logic", score: { logic: 3, resilience: 1 }, insight: "Picks a smart, low-drama way to get the problem solved" },
+                    { text: "Sketch out a quick backup idea so the group sees an easy way forward", trait: "intuition", score: { intuition: 3, boldness: 1 }, insight: "Turns criticism into a fresh solution right on the spot" }
+                ]
+            },
+
+            // -------------------- 20 ASSOCIATIVE SUB-QUESTIONS (isMain: false) --------------------
+            {
+                id: 11,
+                isMain: false,
+                category: "확증편향 · 정보탐색",
+                displayCategory: "Reviews & Picks · How You Choose",
+                theory: "Peter Wason (1960) - Confirmation Bias",
+                academicBasis: "피터 웨이슨의 연구는 인간이 자신의 가설을 뒷받침하는 정보에 더 쉽게 끌리거나 반증 단서를 통해 판단을 검증하는 방식을 설명합니다.",
+                text: "When you're picking a movie, game, or snack spot to try, what do you usually do?",
+                options: [
+                    { text: "Read the lowest ratings first to see if there's a dealbreaker", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Checks for red flags first so you don't get burned" },
+                    { text: "Pick it right away if the cover, trailer, or vibe catches my eye", trait: "intuition", score: { intuition: 2, boldness: 1 }, insight: "Goes by the mood and spark that grabs you first" },
+                    { text: "Choose whatever the friend I'm with will like the most", trait: "empathy", score: { empathy: 2, resilience: 1 }, insight: "Puts a friend's enjoyment high on the list" },
+                    { text: "Try the brand-new place with zero reviews yet just to see what it's like", trait: "boldness", score: { boldness: 2, intuition: 1 }, insight: "Likes testing out something brand new before anyone else" }
+                ]
+            },
+            {
+                id: 12,
+                isMain: false,
+                category: "정서전염 · 공감반응",
+                displayCategory: "Moods Around You · Catching Feelings",
+                theory: "Hatfield, Cacioppo & Rapson (1993) - Emotional Contagion",
+                academicBasis: "일레인 해트필드의 정서전염 이론은 타인의 표정, 목소리, 자세를 무의식적으로 따라 하면서 감정이 옮겨가는 현상을 설명합니다.",
+                text: "You see someone sitting alone looking really upset at school or in a cafe. What happens for you?",
+                options: [
+                    { text: "I feel a heavy ache too and wonder if I should offer a tissue or check in", trait: "empathy", score: { empathy: 2, intuition: 1 }, insight: "Quickly feels other people's emotions right along with them" },
+                    { text: "Give them space and look away so they don't feel embarrassed", trait: "resilience", score: { resilience: 2, empathy: 1 }, insight: "Respects privacy and tries not to make someone feel awkward" },
+                    { text: "Start imagining what might have happened to them like a story scene", trait: "intuition", score: { intuition: 2 }, insight: "Notices subtle details and imagines the bigger story behind them" },
+                    { text: "Stay steady and keep focusing on what I'm doing", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Keeps your own mood balanced even when heavy feelings are nearby" }
+                ]
+            },
+            {
+                id: 13,
+                isMain: false,
+                category: "현상유지편향 · 선택구조",
+                displayCategory: "Habits & Setups · Changing Things Up",
+                theory: "Samuelson & Zeckhauser (1988) - Status Quo Bias",
+                academicBasis: "새뮤얼슨과 젝하우저의 현상유지편향 연구는 변화에 따른 손실 우려로 익숙한 상태를 유지하려는 경향을 설명합니다.",
+                text: "How often do you change your phone wallpaper, home screen layout, or favorite routines?",
+                options: [
+                    { text: "Once it works smoothly, I barely change it for ages", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Loves a setup that works reliably without extra hassle" },
+                    { text: "Whenever my mood or the season shifts, I switch up the look", trait: "intuition", score: { intuition: 2, boldness: 1 }, insight: "Refreshes your space to match how you feel right now" },
+                    { text: "Whenever a cool new app or feature drops, I test it right away", trait: "boldness", score: { boldness: 2, logic: 1 }, insight: "Eager to try new tools and upgrades as soon as they appear" },
+                    { text: "I keep photos or memories that mean a lot to me for a long time", trait: "empathy", score: { empathy: 2 }, insight: "Holds onto moments and memories with personal meaning" }
+                ]
+            },
+            {
+                id: 14,
+                isMain: false,
+                category: "자기효능감 · 과제착수",
+                displayCategory: "Deadlines & Homework · Getting It Done",
+                theory: "Albert Bandura (1977) - Self-Efficacy Theory",
+                academicBasis: "앨버트 반두라의 자기효능감 이론은 과제를 해낼 수 있다는 믿음이 노력의 강도와 지속력을 좌우한다고 설명합니다.",
+                text: "You have three days until a big assignment or project is due. How do you tackle it?",
+                options: [
+                    { text: "Break it into daily chunks and cross off tasks step by step", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Builds momentum with a clear plan and steady steps" },
+                    { text: "Get a huge burst of focus right before the deadline and knock it out", trait: "boldness", score: { boldness: 2, intuition: 1 }, insight: "Kicks into high gear when the clock is ticking" },
+                    { text: "Study or work alongside friends so we keep each other going", trait: "empathy", score: { empathy: 2, resilience: 1 }, insight: "Gets extra motivation from working with other people" },
+                    { text: "Start with the big picture and rough ideas before filling in details", trait: "intuition", score: { intuition: 2, logic: 1 }, insight: "Maps out the main idea first before diving into details" }
+                ]
+            },
+            {
+                id: 15,
+                isMain: false,
+                category: "자이가르닉 효과 · 미완성 기억",
+                displayCategory: "Bedtime Thoughts · Unfinished Loops",
+                theory: "Bluma Zeigarnik (1927) - Zeigarnik Effect",
+                academicBasis: "블루마 자이가르닉은 끝내지 못한 과제나 미완결된 상황이 기억에 더 오래 남아 인지적 긴장을 만든다는 사실을 밝혔습니다.",
+                text: "Right before you fall asleep at night, what usually pops into your head?",
+                options: [
+                    { text: "Stuff I didn't finish today and what I need to do tomorrow", trait: "logic", score: { logic: 2 }, insight: "Keeps track of open to-dos even when winding down" },
+                    { text: "A moment from earlier—like wishing I'd said something differently", trait: "empathy", score: { empathy: 2, intuition: 1 }, insight: "Replays social moments and feelings carefully" },
+                    { text: "Random creative ideas, storylines, or \"what if\" thoughts", trait: "intuition", score: { intuition: 2, resilience: 1 }, insight: "Imagination stays active even late at night" },
+                    { text: "I'm usually out cold within minutes of my head hitting the pillow", trait: "resilience", score: { resilience: 3 }, insight: "Switches off stress easily and drops off to sleep fast" }
+                ]
+            },
+            {
+                id: 16,
+                isMain: false,
+                category: "스포트라이트 효과 · 자의식",
+                displayCategory: "Awkward Moments · Being Watched",
+                theory: "Gilovich, Medvec & Savitsky (2000) - Spotlight Effect",
+                academicBasis: "길로비치의 스포트라이트 효과 연구는 사람들이 타인이 자신의 실수나 외모를 실제보다 더 크게 주목한다고 느끼는 경향을 보여줍니다.",
+                text: "You trip a little or almost drop your books in a crowded hallway. What do you do?",
+                options: [
+                    { text: "Keep a straight face like nothing happened and keep walking", trait: "resilience", score: { resilience: 2, logic: 1 }, insight: "Doesn't let a tiny slip shake your composure" },
+                    { text: "Catch my friend's eye and laugh it off together", trait: "empathy", score: { empathy: 2, boldness: 1 }, insight: "Turns an awkward second into a shared laugh" },
+                    { text: "Glance back to see if there was a bump or loose tile on the floor", trait: "logic", score: { logic: 2 }, insight: "Checks the practical cause right away and moves on" },
+                    { text: "Strike a silly pose on purpose and own the moment", trait: "boldness", score: { boldness: 2, intuition: 1 }, insight: "Flips awkwardness into bold, playful confidence" }
+                ]
+            },
+            {
+                id: 17,
+                isMain: false,
+                category: "시간관 이론 · 현재 대 미래",
+                displayCategory: "Dream Days · Past, Now & Future",
+                theory: "Philip Zimbardo (1999) - Zimbardo Time Perspective Inventory (ZTPI)",
+                academicBasis: "필립 짐바르도의 시간관 이론은 과거·현재·미래 중 어디에 심리적 초점을 두느냐에 따라 동기 부여와 만족감이 달라짐을 보여줍니다.",
+                text: "Which day sounds closest to a \"10/10 day\" for you?",
+                options: [
+                    { text: "Hitting goals I set and feeling proud I moved my future forward", trait: "logic", score: { logic: 2, boldness: 1 }, insight: "Motivated by progress and building toward future goals" },
+                    { text: "Fun surprises happening out of nowhere while I enjoy right now", trait: "intuition", score: { intuition: 2, boldness: 1 }, insight: "Lives in the moment and enjoys spontaneous fun" },
+                    { text: "Hanging out with friends or family and sharing favorite memories", trait: "empathy", score: { empathy: 2, resilience: 1 }, insight: "Values warmth, belonging, and shared history" },
+                    { text: "Having zero rush and plenty of peaceful time to recharge on my own", trait: "resilience", score: { resilience: 2, intuition: 1 }, insight: "Recharges best when given quiet space to reset" }
+                ]
+            },
+            {
+                id: 18,
+                isMain: false,
+                category: "초두효과 · 인상형성",
+                displayCategory: "First Impressions · Meeting People",
+                theory: "Solomon Asch (1946) - Primacy Effect in Impression Formation",
+                academicBasis: "애쉬의 인상형성 연구는 처음 접한 단서가 이후의 정보 해석과 전체적인 인상 형성에 강한 영향을 미침을 보여줍니다.",
+                text: "When you meet someone new for the first time, what do you notice first?",
+                options: [
+                    { text: "Their tone of voice, expression, and overall vibe", trait: "intuition", score: { intuition: 2, empathy: 1 }, insight: "Picks up on body language and overall energy right away" },
+                    { text: "How clear, thoughtful, and consistent what they say is", trait: "logic", score: { logic: 2 }, insight: "Pays attention to clear thinking and what people actually mean" },
+                    { text: "How they treat other people, servers, or quiet folks around them", trait: "empathy", score: { empathy: 2, resilience: 1 }, insight: "Notices kindness and respect toward everyone in the room" },
+                    { text: "Their confidence and how easily they jump into conversation", trait: "boldness", score: { boldness: 2 }, insight: "Drawn to outgoing energy and people who take initiative" }
+                ]
+            },
+            {
+                id: 19,
+                isMain: false,
+                category: "정서조절 · 인지적 재평가",
+                displayCategory: "Canceled Plans · Bouncing Back",
+                theory: "James Gross (1998) - Process Model of Emotion Regulation",
+                academicBasis: "제임스 그로스의 정서조절 모델은 상황을 새로운 의미로 다시 해석하는 '인지적 재평가'가 감정 회복에 효과적임을 보여줍니다.",
+                text: "Plans you were excited about get canceled at the last minute, leaving your evening wide open. What do you do?",
+                options: [
+                    { text: "\"Nice—bonus free time to relax, game, or watch a show with zero rush!\"", trait: "resilience", score: { resilience: 3, intuition: 1 }, insight: "Reframes a letdown into a welcome break fast" },
+                    { text: "Text another friend right away to see who's free to hang out", trait: "boldness", score: { boldness: 2, empathy: 1 }, insight: "Quickly finds a new social spark when plans shift" },
+                    { text: "Use the open time for a solo errand, hobby, or spot I wanted to visit", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Turns unexpected free time into a useful plan" },
+                    { text: "Feel a little bummed, understand their situation, and take it easy", trait: "empathy", score: { empathy: 2, resilience: 1 }, insight: "Understands the other person's side while keeping your cool" }
+                ]
+            },
+            {
+                id: 20,
+                isMain: false,
+                category: "창의적 사고 · 확산적 문제해결",
+                displayCategory: "Quick Brainstorm · Thinking Outside the Box",
+                theory: "J.P. Guilford (1967) - Divergent vs Convergent Thinking",
+                academicBasis: "길포드는 고정관념을 넘어 다양한 아이디어를 내는 '확산적 사고'와 최적의 해법을 찾는 '수렴적 사고'를 구분했습니다.",
+                text: "If you have 10 seconds to name one use for a single plain brick, what comes out?",
+                options: [
+                    { text: "Paint it and use it as a cool mini plant stand or bookend", trait: "intuition", score: { intuition: 3 }, insight: "Imagines creative, out-of-the-box uses for everyday objects" },
+                    { text: "Prop up a wobbly table leg so it stops shaking", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Spots a practical, real-world fix right away" },
+                    { text: "Decorate it as a funny inside-joke gift for a friend", trait: "empathy", score: { empathy: 2, intuition: 1 }, insight: "Connects everyday things to friendships and inside jokes" },
+                    { text: "Turn it into a balance or toss game challenge with friends", trait: "boldness", score: { boldness: 2, resilience: 1 }, insight: "Turns random objects into a playful challenge" }
+                ]
+            },
+            {
+                id: 21,
+                isMain: false,
+                category: "호혜성 원리 · 사회적 교환",
+                displayCategory: "Small Favors · Giving Back",
+                theory: "Robert Cialdini (1984) - Reciprocity & Influence",
+                academicBasis: "로버트 치알디니의 설득의 심리학에서 호혜성 원리는 받은 호의에 보답하려는 사회적 규범과 관계 형성 과정을 설명합니다.",
+                text: "An older club member or classmate surprises you with a drink or snack and cheers you on for no reason. How do you react?",
+                options: [
+                    { text: "Say a real thank-you and make a mental note to return the favor next time", trait: "empathy", score: { empathy: 2, logic: 1 }, insight: "Values mutual care and remembers to give back later" },
+                    { text: "Joke around like, \"Okay, who are you recruiting for a task?\" while smiling", trait: "logic", score: { logic: 2, intuition: 1 }, insight: "Reads social situations playfully while keeping sharp awareness" },
+                    { text: "Bring big energy and banter right back to keep the mood fun", trait: "boldness", score: { boldness: 2, empathy: 1 }, insight: "Matches warmth with lively, outgoing energy" },
+                    { text: "Feel genuinely appreciated and more connected to the group", trait: "intuition", score: { intuition: 2, empathy: 1 }, insight: "Builds a strong sense of belonging from small kindnesses" }
+                ]
+            },
+            {
+                id: 22,
+                isMain: false,
+                category: "몰입 이론 · 도전과 숙련",
+                displayCategory: "In the Zone · Losing Track of Time",
+                theory: "Mihaly Csikszentmihalyi (1990) - Flow Theory",
+                academicBasis: "칙센트미하이의 몰입(Flow) 이론은 과제 난이도와 개인 역량이 맞물릴 때 시간 감각을 잊을 만큼 깊이 몰입하는 상태를 설명합니다.",
+                text: "When are you most likely to lose track of time because you're totally \"in the zone\"?",
+                options: [
+                    { text: "Solving a tricky problem or puzzle when all the pieces finally click", trait: "logic", score: { logic: 3 }, insight: "Gets locked in when figuring out how things fit together" },
+                    { text: "Drawing, writing, editing, or building something from my imagination", trait: "intuition", score: { intuition: 3 }, insight: "Enters flow through creative making and self-expression" },
+                    { text: "Having a deep, real conversation where someone truly gets you", trait: "empathy", score: { empathy: 3 }, insight: "Feels most connected during genuine, meaningful talks" },
+                    { text: "Playing a competitive game or sport where every move counts", trait: "boldness", score: { boldness: 3 }, insight: "Hits flow through fast action, competition, and challenge" }
+                ]
+            },
+            {
+                id: 23,
+                isMain: false,
+                category: "기억의 재구성 · 노스탤지어",
+                displayCategory: "Old Photos · Looking Back",
+                theory: "Elizabeth Loftus (1974) & Wildschut (2006) - Nostalgia & Memory",
+                academicBasis: "향수(Nostalgia) 연구는 과거 회상이 정서적 안정감, 자아 연속성, 사회적 연결감을 높이는 긍정적 심리 자원이 됨을 보여줍니다.",
+                text: "You scroll past a photo of yourself from two or three years ago. What crosses your mind?",
+                options: [
+                    { text: "\"Whoa, I've grown a lot since then\" and feel proud of my progress", trait: "resilience", score: { resilience: 2, logic: 1 }, insight: "Sees personal growth over time and builds confidence" },
+                    { text: "Send the photo straight to the friends in it to catch up", trait: "empathy", score: { empathy: 3 }, insight: "Uses memories as a bridge to stay close with friends" },
+                    { text: "Remember the exact mood, music, and feeling of that day", trait: "intuition", score: { intuition: 2, empathy: 1 }, insight: "Vividly recalls the atmosphere and feelings of past moments" },
+                    { text: "\"I used to try stuff like that—I should start a new project soon\"", trait: "boldness", score: { boldness: 2, intuition: 1 }, insight: "Turns past memories into spark for the next adventure" }
+                ]
+            },
+            {
+                id: 24,
+                isMain: false,
+                category: "귀인 편향 · 행위자-관찰자 효과",
+                displayCategory: "Running Late · Judging Situations",
+                theory: "Jones & Nisbett (1971) - Actor-Observer Asymmetry",
+                academicBasis: "행위자-관찰자 편향은 타인의 행동 원인을 성격으로만 단정하기 쉬운 경향과 이를 상황 맥락으로 넓혀 이해하는 차이를 설명합니다.",
+                text: "A teammate shows up 15 minutes late to a group meetup looking out of breath. What do you think?",
+                options: [
+                    { text: "\"Bus or train probably got stuck, or something came up\"—give them benefit of the doubt", trait: "empathy", score: { empathy: 2, resilience: 1 }, insight: "Considers real-life circumstances before judging" },
+                    { text: "Keep it chill and focus on how we can use our remaining time well", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Shifts quickly to making the most of the time left" },
+                    { text: "Tease them playfully like, \"15 minutes late means you owe us the first idea!\"", trait: "boldness", score: { boldness: 2, intuition: 1 }, insight: "Breaks any tension with playful humor" },
+                    { text: "Offer them water and tell them to catch their breath before starting", trait: "empathy", score: { empathy: 3 }, insight: "Notices physical discomfort and cares right away" }
+                ]
+            },
+            {
+                id: 25,
+                isMain: false,
+                category: "결정 피로 · 선택 과부하",
+                displayCategory: "Huge Menus · Too Many Choices",
+                theory: "Barry Schwartz (2004) - The Paradox of Choice",
+                academicBasis: "배리 슈워츠의 선택의 역설은 선택지가 많을 때 결정 피로가 생기며, '만족자(Satisficer)'와 '극대화자(Maximizer)' 전략이 나뉨을 보여줍니다.",
+                text: "You walk into a place with 40+ options on the menu. How do you order?",
+                options: [
+                    { text: "Pick the bestseller or whatever sounds good in 5 seconds so I don't overthink it", trait: "boldness", score: { boldness: 2, resilience: 1 }, insight: "Decides quickly and enjoys what you pick without stress" },
+                    { text: "Compare ingredients, price, and portions to get the smartest pick", trait: "logic", score: { logic: 2 }, insight: "Weighs options carefully to get the best value" },
+                    { text: "Coordinate with the group so we get different things to share", trait: "empathy", score: { empathy: 2, logic: 1 }, insight: "Thinks about the group experience and sharing" },
+                    { text: "Order the weirdest or most unusual item I've never tried before", trait: "intuition", score: { intuition: 2, boldness: 1 }, insight: "Curiosity wins over playing it safe" }
+                ]
+            },
+            {
+                id: 26,
+                isMain: false,
+                category: "심리적 거리감 · 해석수준이론",
+                displayCategory: "Advice Mode · Big Picture vs. Next Step",
+                theory: "Trope & Liberman (2010) - Construal Level Theory (CLT)",
+                academicBasis: "해석수준이론은 추상적·본질적 의미('왜')와 구체적·실행적 단계('어떻게')에 초점을 맞추는 인지 수준의 차이를 설명합니다.",
+                text: "A friend says, \"I'm super stressed about what I want to do next.\" How do you usually respond?",
+                options: [
+                    { text: "Ask what actually excites them or feels meaningful so they see the bigger picture", trait: "intuition", score: { intuition: 2, empathy: 1 }, insight: "Helps zoom out to core values and big-picture direction" },
+                    { text: "Suggest making a simple list of small steps or options to try first", trait: "logic", score: { logic: 2, boldness: 1 }, insight: "Helps break big worries into clear, practical next steps" },
+                    { text: "Listen first and say, \"That sounds really heavy—I'm here for you\"", trait: "empathy", score: { empathy: 3 }, insight: "Makes your friend feel heard and supported before giving advice" },
+                    { text: "Suggest taking a break and doing something fun to clear their head first", trait: "resilience", score: { resilience: 2, boldness: 1 }, insight: "Helps reset mood so stress doesn't pile up" }
+                ]
+            },
+            {
+                id: 27,
+                isMain: false,
+                category: "자기표현 · 페르소나",
+                displayCategory: "Bios & Profiles · Showing Who You Are",
+                theory: "Erving Goffman (1959) - Dramaturgy & Impression Management",
+                academicBasis: "어빙 고프먼의 연극학적 접근은 사회적 상황에서 자신을 표현하고 인상을 조율하는 방식을 설명합니다.",
+                text: "When you write a short bio or \"about me\" line for a profile, what's your style?",
+                options: [
+                    { text: "A short quote, mood, or emoji that leaves room for interpretation", trait: "intuition", score: { intuition: 2 }, insight: "Likes subtle, open-ended expression over strict labels" },
+                    { text: "Clear, straightforward facts about what I like or do", trait: "logic", score: { logic: 2 }, insight: "Prefers clear, direct, and easy-to-read info" },
+                    { text: "A funny joke or clever line to make people smile", trait: "boldness", score: { boldness: 2, resilience: 1 }, insight: "Uses humor to come across friendly and approachable" },
+                    { text: "Keep it blank or low-key and just talk with people I know", trait: "resilience", score: { resilience: 2, logic: 1 }, insight: "Comfortable staying low-key without needing to perform" }
+                ]
+            },
+            {
+                id: 28,
+                isMain: false,
+                category: "위험 인식 · 낙관주의 편향",
+                displayCategory: "Rain Forecast · Playing the Odds",
+                theory: "Neil Weinstein (1980) - Optimism Bias",
+                academicBasis: "닐 와인스타인의 낙관주의 편향 연구는 긍정적 결과를 더 유리하게 기대하거나 만일의 상황에 대비하는 태도의 차이를 설명합니다.",
+                text: "The weather app says there's a 40% chance of rain before you head out. What do you do?",
+                options: [
+                    { text: "\"40% means a 60% chance it stays dry!\" Head out without an umbrella", trait: "boldness", score: { boldness: 2, resilience: 1 }, insight: "Bets on the bright side and travels light" },
+                    { text: "Toss a small compact umbrella in my bag just in case", trait: "logic", score: { logic: 2, resilience: 1 }, insight: "Prepares a simple backup plan so surprises don't catch you off guard" },
+                    { text: "Look up at the sky and feel the air outside before deciding", trait: "intuition", score: { intuition: 2 }, insight: "Checks what's happening right in front of you over a percentage" },
+                    { text: "Bring an umbrella thinking, \"If it rains, I can share it with a friend\"", trait: "empathy", score: { empathy: 2 }, insight: "Thinks about helping out others even in small everyday moments" }
+                ]
+            },
+            {
+                id: 29,
+                isMain: false,
+                category: "피그말리온 효과 · 기대와 성장",
+                displayCategory: "Cheering Others On · First Tries",
+                theory: "Rosenthal & Jacobson (1968) - Pygmalion Effect",
+                academicBasis: "로젠탈과 제이콥슨의 피그말리온 효과는 긍정적 기대와 격려가 상대의 자신감과 수행에 미치는 영향을 보여줍니다.",
+                text: "Someone younger or newer is trying a hard role for the first time and looks nervous. What do you say?",
+                options: [
+                    { text: "\"You have your own great style—do it your way, you've got this!\"", trait: "intuition", score: { intuition: 2, empathy: 1 }, insight: "Encourages someone to trust their own voice and creativity" },
+                    { text: "\"Everyone's nervous at first—here's what helped me, let's walk through it\"", trait: "empathy", score: { empathy: 2, logic: 1 }, insight: "Gives calm support plus helpful tips to ease nerves" },
+                    { text: "\"Even if you mess up, I've got your back—go for it!\"", trait: "boldness", score: { boldness: 2, resilience: 1 }, insight: "Takes off the pressure so they feel safe taking a shot" },
+                    { text: "\"Just focus on these three key steps first and you'll be solid\"", trait: "logic", score: { logic: 2 }, insight: "Simplifies a big task into clear focus points" }
+                ]
+            },
+            {
+                id: 30,
+                isMain: false,
+                category: "메타인지 · 자기성찰",
+                displayCategory: "Checking In With Yourself · Reflecting",
+                theory: "John Flavell (1979) - Metacognition Theory",
+                academicBasis: "존 플라벨의 메타인지는 자신의 생각과 감정을 한 걸음 떨어져 바라보고 이해하는 자기성찰 능력을 의미합니다.",
+                text: "If you write a quick one-line recap of your day, which style fits you best?",
+                options: [
+                    { text: "Why I felt the way I did and what I learned from how I handled things", trait: "logic", score: { logic: 2, resilience: 2 }, insight: "Steps back to understand your own thoughts and reactions" },
+                    { text: "One vivid moment, image, or line that captures the whole mood of the day", trait: "intuition", score: { intuition: 3 }, insight: "Captures the feeling and story of a day in a single snapshot" },
+                    { text: "Who made me smile or helped me out today", trait: "empathy", score: { empathy: 2, resilience: 1 }, insight: "Notices gratitude and the people who brightened your day" },
+                    { text: "What I tried today and what I'm aiming for next", trait: "boldness", score: { boldness: 2, resilience: 1 }, insight: "Keeps an eye on momentum and what's coming next" }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 8 MULTI-DIMENSIONAL PSYCHOLOGICAL ARCHETYPES (Cross-Correlation Matrix)
+         * ============================================================================
+         */
+        const ARCHETYPES = [
+            {
+                id: "intuitive_strategist",
+                match: (top1, top2) => (top1 === "intuition" && top2 === "logic") || (top1 === "logic" && top2 === "intuition"),
+                title: "Intuitive Insight Strategist",
+                dominant: "Creative Intuition × Clear Logic",
+                icon: "compass",
+                summary: "You balance quick gut-level pattern spotting with clear, step-by-step thinking. When big questions pop up, you read between the lines while still building a practical plan that actually works.",
+                staffComment: "겉으로는 차분하고 이성적으로 보이지만, 머릿속에서는 늘 새로운 가설과 시나리오가 쉴 새 없이 돌아가는 매력적인 두뇌파시네요!"
+            },
+            {
+                id: "empathetic_visionary",
+                match: (top1, top2) => (top1 === "intuition" && top2 === "empathy") || (top1 === "empathy" && top2 === "intuition"),
+                title: "Empathetic Storyteller",
+                dominant: "Emotional Empathy × Creative Intuition",
+                icon: "sparkles",
+                summary: "You pick up on subtle moods and unspoken feelings easily, then turn them into genuine care and creative ideas. Friends often feel truly understood around you because you notice what matters beneath the surface.",
+                staffComment: "사람의 마음을 읽는 레이더가 정말 뛰어나세요! 대화할 때 상대의 말 너머 진심까지 캐치하는 따뜻한 통찰력의 소유자입니다."
+            },
+            {
+                id: "bold_pioneer",
+                match: (top1, top2) => (top1 === "boldness" && top2 === "intuition") || (top1 === "intuition" && top2 === "boldness"),
+                title: "Bold Idea Pioneer",
+                dominant: "Risk Tolerance × Creative Intuition",
+                icon: "flame",
+                summary: "Instead of playing it safe on autopilot, you spot fresh possibilities and aren't afraid to test them out. When plans shift or rules feel stale, you bring energy and original ideas to get things moving.",
+                staffComment: "남들이 망설일 때 '일단 해보자!'며 새로운 길을 여는 에너지가 대단해요. 우리 Emory 동아리에서도 가장 역동적인 실험가가 되실 타입입니다!"
+            },
+            {
+                id: "rational_guardian",
+                match: (top1, top2) => (top1 === "logic" && top2 === "resilience") || (top1 === "resilience" && top2 === "logic"),
+                title: "Steady Problem-Solver",
+                dominant: "Clear Logic × Emotional Resilience",
+                icon: "shield-check",
+                summary: "When things get chaotic or plans go sideways, you stay grounded and look for smart ways forward. You don't let a rough moment spiral—you step back, reset, and figure out what to do next.",
+                staffComment: "어떤 위기가 와도 가장 먼저 침착하게 해결책을 찾아내는 '든든한 컨트롤 타워' 스타일이시네요! 자기 객관화 능력이 정말 뛰어납니다."
+            },
+            {
+                id: "warm_diplomat",
+                match: (top1, top2) => (top1 === "empathy" && top2 === "logic") || (top1 === "logic" && top2 === "empathy"),
+                title: "Thoughtful Team Bridge",
+                dominant: "Empathy × Practical Logic",
+                icon: "scale",
+                summary: "You know how to look at the facts while still caring about how people feel. In group chats, group projects, or friend drama, you help find fair solutions that keep relationships intact.",
+                staffComment: "차가운 머리와 따뜻한 가슴을 동시에 가지셨네요! 팀 프로젝트에서 갈등이 생겼을 때 모두가 납득할 해결책을 만드는 핵심 조율가입니다."
+            },
+            {
+                id: "charismatic_catalyst",
+                match: (top1, top2) => (top1 === "boldness" && top2 === "empathy") || (top1 === "empathy" && top2 === "boldness"),
+                title: "High-Energy Connector",
+                dominant: "Action Drive × Warm Empathy",
+                icon: "sun",
+                summary: "You bring people together and lift the energy in a room. You can speak up when something matters, yet you still care about making others feel included, hyped, and supported.",
+                staffComment: "주변 사람들에게 긍정 에너지를 전염시키는 매력이 넘치세요! 함께 있는 것만으로도 팀의 텐션과 심리적 안전감이 올라가는 타입입니다."
+            },
+            {
+                id: "serene_anchor",
+                match: (top1, top2) => (top1 === "resilience" && top2 === "empathy") || (top1 === "empathy" && top2 === "resilience"),
+                title: "Grounded Safe Harbor",
+                dominant: "Emotional Resilience × Empathy",
+                icon: "anchor",
+                summary: "You combine genuine care for others with steady inner calm. You listen without overreacting and keep a healthy balance between helping friends out and taking care of your own peace.",
+                staffComment: "마음의 뿌리가 정말 단단하고 건강한 분이세요! 주변 친구들이 고민이 생겼을 때 가장 먼저 찾아와 털어놓고 싶어지는 타입입니다."
+            },
+            {
+                id: "fearless_executor",
+                match: (top1, top2) => (top1 === "boldness" && top2 === "resilience") || (top1 === "resilience" && top2 === "boldness"),
+                title: "Clutch Bounce-Back Ace",
+                dominant: "Action Drive × Emotional Resilience",
+                icon: "zap",
+                summary: "Mistakes, awkward moments, or tight deadlines don't slow you down for long. You take chances, laugh off slip-ups, and turn pressure into energy when it's time to step up.",
+                staffComment: "실패조차 다음 도전을 위한 데이터로 쿨하게 넘기는 강철 멘탈! 압박감이 클수록 오히려 진가가 발휘되는 실전형 에이스시네요."
+            }
+        ];
+
+        // ==================== APPLICATION STATE ====================
+        let currentSessionQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = []; // Stores { question, optionIndex, optionObj }
+        let currentMode = 'quick'; // 'quick' (12 Qs) or 'full' (30 Qs)
+        let guideFilter = 'all';
+
+        // Initialize Lucide icons on load
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderGuideList();
+        });
+
+        // ==================== NAVIGATION & UI HELPERS ====================
+        function navigateTo(viewName) {
+            const views = ['home', 'quiz', 'result', 'guide'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            // Update Nav Button styles
+            const testBtn = document.getElementById('nav-test-btn');
+            const guideBtn = document.getElementById('nav-guide-btn');
+            if (viewName === 'guide') {
+                guideBtn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-teal-600/30 text-teal-200 border border-teal-400/50 flex items-center gap-1.5";
+                testBtn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 flex items-center gap-1.5";
+            } else {
+                testBtn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-purple-600/20 text-purple-200 border border-purple-500/40 hover:bg-purple-600/30 flex items-center gap-1.5";
+                guideBtn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 flex items-center gap-1.5";
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        // Fisher-Yates Shuffle Algorithm
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ==================== TEST SESSION INITIALIZATION ====================
+        function startTest(mode) {
+            currentMode = mode;
+            currentQuestionIndex = 0;
+            userAnswers = [];
+
+            const mainPool = QUESTIONS_DB.filter(q => q.isMain);
+            const subPool = QUESTIONS_DB.filter(q => !q.isMain);
+
+            if (mode === 'quick') {
+                // Select 5 random MAIN questions and 7 random SUB questions, then shuffle their positions!
+                const selectedMains = shuffleArray(mainPool).slice(0, 5);
+                const selectedSubs = shuffleArray(subPool).slice(0, 7);
+                currentSessionQuestions = shuffleArray([...selectedMains, ...selectedSubs]);
+                document.getElementById('quiz-mode-badge').textContent = "Booth Quick Quiz (5 Main + 7 Everyday)";
+            } else {
+                // Full 30 questions shuffled so Main questions appear at unpredictable positions
+                currentSessionQuestions = shuffleArray([...mainPool, ...subPool]);
+                document.getElementById('quiz-mode-badge').textContent = "Full 30-Question Deep Profile";
+            }
+
+            document.getElementById('quiz-total-num').textContent = currentSessionQuestions.length;
+            navigateTo('quiz');
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = currentSessionQuestions[currentQuestionIndex];
+            const total = currentSessionQuestions.length;
+
+            // Update Progress
+            document.getElementById('quiz-current-num').textContent = currentQuestionIndex + 1;
+            const progressPct = Math.round(((currentQuestionIndex + 1) / total) * 100);
+            document.getElementById('quiz-progress-bar').style.width = `${progressPct}%`;
+
+            // Main Question Badge Indicator
+            const mainBadge = document.getElementById('quiz-main-indicator');
+            const qContainer = document.getElementById('question-container');
+            if (q.isMain) {
+                mainBadge.classList.remove('hidden');
+                qContainer.classList.add('border-amber-400/40');
+                qContainer.classList.remove('border-white/15');
+            } else {
+                mainBadge.classList.add('hidden');
+                qContainer.classList.remove('border-amber-400/40');
+                qContainer.classList.add('border-white/15');
+            }
+
+            // Populate Texts (Accessible Middle/High School English for Participants)
+            document.getElementById('q-category-tag').textContent = q.displayCategory || q.category;
+            document.getElementById('q-id-tag').textContent = `#Q${String(q.id).padStart(2, '0')}`;
+            document.getElementById('q-text').textContent = q.text;
+
+            // Staff Hint Note (Korean Host Note)
+            document.getElementById('note-theory-title').textContent = `${q.category} · ${q.theory}`;
+            document.getElementById('note-theory-desc').textContent = q.academicBasis;
+            document.getElementById('staff-live-note').classList.add('hidden');
+
+            // Render Options
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+
+            const labels = ['A', 'B', 'C', 'D'];
+            const previousAnswer = userAnswers[currentQuestionIndex];
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = previousAnswer && previousAnswer.optionIndex === idx;
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 sm:p-5 rounded-2xl border flex items-start gap-3.5 transition-all ${
+                    isSelected
+                        ? 'bg-purple-600/30 border-amber-400 text-white shadow-lg shadow-purple-900/30'
+                        : 'bg-emory-950/70 hover:bg-emory-800/80 border-white/10 hover:border-purple-400/50 text-slate-200'
+                }`;
+                btn.onclick = () => selectOption(idx);
+
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold mt-0.5 ${
+                        isSelected ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-300'
+                    }">${labels[idx]}</span>
+                    <span class="text-sm sm:text-base leading-relaxed font-medium">${opt.text}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Prev button state
+            document.getElementById('btn-prev-q').disabled = currentQuestionIndex === 0;
+            lucide.createIcons();
+        }
+
+        function selectOption(optionIndex) {
+            const q = currentSessionQuestions[currentQuestionIndex];
+            userAnswers[currentQuestionIndex] = {
+                question: q,
+                optionIndex: optionIndex,
+                optionObj: q.options[optionIndex]
+            };
+
+            if (currentQuestionIndex < currentSessionQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderCurrentQuestion();
+            } else {
+                generateCrossCorrelationReport();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function toggleStaffNote() {
+            const note = document.getElementById('staff-live-note');
+            note.classList.toggle('hidden');
+        }
+
+        // ==================== CROSS-CORRELATION ANALYSIS ENGINE ====================
+        function generateCrossCorrelationReport() {
+            // 1. Calculate Weighted Trait Scores (Main questions have 1.8x psychological weight)
+            const rawScores = {
+                intuition: 0,
+                logic: 0,
+                empathy: 0,
+                boldness: 0,
+                resilience: 0
+            };
+            const maxPossible = {
+                intuition: 1,
+                logic: 1,
+                empathy: 1,
+                boldness: 1,
+                resilience: 1
+            };
+
+            const mainAnswers = [];
+            const subAnswers = [];
+
+            userAnswers.forEach(ans => {
+                const weight = ans.question.isMain ? 1.8 : 1.0;
+                if (ans.question.isMain) {
+                    mainAnswers.push(ans);
+                } else {
+                    subAnswers.push(ans);
+                }
+
+                // Add chosen option scores
+                Object.entries(ans.optionObj.score).forEach(([trait, val]) => {
+                    rawScores[trait] += val * weight;
+                });
+
+                // Calculate theoretical max per dimension for normalization
+                ['intuition', 'logic', 'empathy', 'boldness', 'resilience'].forEach(t => {
+                    const maxInQ = Math.max(...ans.question.options.map(o => o.score[t] || 0));
+                    maxPossible[t] += maxInQ * weight;
+                });
+            });
+
+            // Normalize to 35~98% scale for clear visual interpretation
+            const normalizedScores = {};
+            Object.keys(rawScores).forEach(trait => {
+                const ratio = rawScores[trait] / maxPossible[trait];
+                normalizedScores[trait] = Math.min(98, Math.max(35, Math.round(35 + ratio * 63)));
+            });
+
+            // Sort traits from highest to lowest
+            const sortedTraits = Object.entries(normalizedScores).sort((a, b) => b[1] - a[1]);
+            const topTrait1 = sortedTraits[0][0];
+            const topTrait2 = sortedTraits[1][0];
+
+            // 2. Match Psychological Archetype
+            let matchedArchetype = ARCHETYPES.find(a => a.match(topTrait1, topTrait2));
+            if (!matchedArchetype) {
+                matchedArchetype = ARCHETYPES[0];
+            }
+
+            // Populate Hero Card
+            document.getElementById('res-archetype-title').textContent = matchedArchetype.title;
+            document.getElementById('res-summary').textContent = matchedArchetype.summary;
+            document.getElementById('res-dominant-trait').textContent = matchedArchetype.dominant;
+            document.getElementById('res-staff-comment').textContent = `"${matchedArchetype.staffComment}"`;
+            document.getElementById('res-icon-box').innerHTML = `<i data-lucide="${matchedArchetype.icon}" class="w-9 h-9"></i>`;
+
+            // 3. Render 5-Axis Bars (Clear English for Participants)
+            const traitLabels = {
+                intuition: { name: "Creative Intuition & Openness", sub: "Gut Instinct & Fresh Ideas", color: "from-purple-500 to-indigo-400" },
+                logic: { name: "Clear Logic & Control", sub: "Step-by-Step & Self-Directed", color: "from-teal-400 to-emerald-400" },
+                empathy: { name: "Empathy & Connection", sub: "Reading Moods & Caring", color: "from-pink-400 to-rose-400" },
+                boldness: { name: "Boldness & Action Drive", sub: "Taking Chances & Speaking Up", color: "from-amber-400 to-orange-500" },
+                resilience: { name: "Emotional Resilience", sub: "Bouncing Back & Staying Calm", color: "from-blue-400 to-cyan-400" }
+            };
+
+            const barsContainer = document.getElementById('res-bars-container');
+            barsContainer.innerHTML = '';
+            sortedTraits.forEach(([traitKey, pct]) => {
+                const info = traitLabels[traitKey];
+                barsContainer.innerHTML += `
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <span class="text-sm font-bold text-white">${info.name}</span>
+                                <span class="text-[11px] text-slate-400 block sm:inline sm:ml-1.5">${info.sub}</span>
+                            </div>
+                            <span class="font-mono font-bold text-amber-300 text-sm">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-emory-950 rounded-full overflow-hidden border border-white/5">
+                            <div class="h-full bg-gradient-to-r ${info.color} rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 4. Generate Dynamic Cross-Correlation Cards (Linking Main Qs with Sub Qs)
+            const correlationsContainer = document.getElementById('res-correlations-list');
+            correlationsContainer.innerHTML = '';
+
+            const pairCount = Math.min(3, mainAnswers.length, subAnswers.length);
+            for (let i = 0; i < pairCount; i++) {
+                const mAns = mainAnswers[i];
+                const sAns = subAnswers[i];
+                const isSameTrait = mAns.optionObj.trait === sAns.optionObj.trait;
+
+                const mainShort = traitLabels[mAns.optionObj.trait].name.split(' & ')[0];
+                const subShort = traitLabels[sAns.optionObj.trait].name.split(' & ')[0];
+
+                const synergyTitle = isSameTrait
+                    ? `Consistent Core Pattern (${mainShort})`
+                    : `Two-Sided Smart Shift (${mainShort} × ${subShort})`;
+
+                const dynamicSynthesis = isSameTrait
+                    ? `In Main Question <strong>#Q${mAns.question.id}</strong>, you showed that you <em>${mAns.optionObj.insight.toLowerCase()}</em>—and you echoed that same instinct in everyday question <strong>#Q${sAns.question.id}</strong> where you <em>${sAns.optionObj.insight.toLowerCase()}</em>. That shows a steady habit that stays true across situations.`
+                    : `In big-moment Main Question <strong>#Q${mAns.question.id}</strong>, you leaned toward a move where you <em>${mAns.optionObj.insight.toLowerCase()}</em>, while in everyday question <strong>#Q${sAns.question.id}</strong> you shifted to a style where you <em>${sAns.optionObj.insight.toLowerCase()}</em>. You adjust how you react depending on what the moment calls for.`;
+
+                correlationsContainer.innerHTML += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-emory-950/80 border border-purple-500/25 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                <i data-lucide="link-2" class="w-4 h-4"></i>
+                                <span>Connection #0${i + 1}: ${synergyTitle}</span>
+                            </span>
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-400">
+                                #Q${mAns.question.id} ↔ #Q${sAns.question.id}
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            ${dynamicSynthesis}
+                        </p>
+                        <div class="pt-1 flex flex-wrap gap-2 text-[11px] text-teal-300/90">
+                            <span class="px-2 py-0.5 rounded bg-teal-950/80 border border-teal-500/20">Theory: ${mAns.question.theory.split(' - ')[0]}</span>
+                            <span class="px-2 py-0.5 rounded bg-indigo-950/80 border border-indigo-500/20">Related Concept: ${sAns.question.theory.split(' - ')[0]}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 5. Render Main Questions Review Grid
+            const mainReviewContainer = document.getElementById('res-main-questions-review');
+            mainReviewContainer.innerHTML = '';
+            mainAnswers.forEach((mAns, idx) => {
+                mainReviewContainer.innerHTML += `
+                    <div class="p-4 rounded-2xl bg-emory-950/70 border border-white/10 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-amber-400">Main Question ${idx + 1} (#Q${mAns.question.id})</span>
+                            <span class="text-slate-400">${mAns.question.displayCategory || mAns.question.category}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-semibold text-white">${mAns.question.text}</p>
+                        <div class="p-2.5 rounded-xl bg-purple-950/50 border border-purple-500/20 text-xs text-purple-200">
+                            <strong>Your Pick:</strong> ${mAns.optionObj.text}
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            <strong class="text-teal-300">What It Means:</strong> ${mAns.optionObj.insight} (${mAns.question.theory})
+                        </p>
+                    </div>
+                `;
+            });
+
+            navigateTo('result');
+        }
+
+        // Copy Result Summary (Using document.execCommand('copy') for iframe compatibility)
+        function copyResultSummary() {
+            const title = document.getElementById('res-archetype-title').textContent;
+            const dominant = document.getElementById('res-dominant-trait').textContent;
+            const summary = document.getElementById('res-summary').textContent;
+            const comment = document.getElementById('res-staff-comment').textContent;
+
+            const textToCopy = `[Emory Psychology Club Booth Result]\n■ Archetype: ${title} (${dominant})\n■ Profile: ${summary}\n■ Host Note: ${comment}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('결과 리포트가 클립보드에 복사되었습니다!');
+            } catch (err) {
+                showToast('복사에 실패했습니다. 화면을 직접 캡처해 주세요.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==================== STAFF 30-QUESTION GUIDE VIEW (KOREAN HANDBOOK) ====================
+        function setGuideFilter(filterType) {
+            guideFilter = filterType;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                btn.className = "filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10 whitespace-nowrap";
+            });
+            const activeBtn = document.getElementById(`filter-${filterType}`);
+            activeBtn.className = "filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap";
+            renderGuideList();
+        }
+
+        function renderGuideList() {
+            const searchTerm = (document.getElementById('guide-search')?.value || '').toLowerCase();
+            const container = document.getElementById('guide-list-container');
+            if (!container) return;
+
+            const filtered = QUESTIONS_DB.filter(q => {
+                const matchesFilter =
+                    guideFilter === 'all' ||
+                    (guideFilter === 'main' && q.isMain) ||
+                    (guideFilter === 'sub' && !q.isMain);
+
+                const matchesSearch =
+                    !searchTerm ||
+                    q.text.toLowerCase().includes(searchTerm) ||
+                    q.theory.toLowerCase().includes(searchTerm) ||
+                    q.category.toLowerCase().includes(searchTerm) ||
+                    q.academicBasis.toLowerCase().includes(searchTerm);
+
+                return matchesFilter && matchesSearch;
+            });
+
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="glass-panel rounded-2xl p-8 text-center text-slate-400 text-sm">검색 조건에 일치하는 심리학 문항이 없습니다.</div>`;
+                return;
+            }
+
+            const labels = ['A', 'B', 'C', 'D'];
+            filtered.forEach(q => {
+                const badgeHtml = q.isMain
+                    ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold">CORE MAIN (가중치 1.8x)</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-md bg-white/10 text-slate-300 text-xs font-medium">연관 일반 문항</span>`;
+
+                const optionsHtml = q.options.map((opt, idx) => `
+                    <div class="p-3 rounded-xl bg-emory-950/80 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div class="flex items-start gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-purple-600/30 text-purple-200 font-bold">${labels[idx]}</span>
+                            <span class="text-slate-200">${opt.text}</span>
+                        </div>
+                        <span class="text-teal-300 font-medium shrink-0 sm:text-right">→ ${opt.insight}</span>
+                    </div>
+                `).join('');
+
+                container.innerHTML += `
+                    <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 border ${q.isMain ? 'border-amber-400/30' : 'border-white/10'}">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-bold text-purple-300 text-sm">#Q${String(q.id).padStart(2, '0')}</span>
+                                ${badgeHtml}
+                                <span class="text-xs text-slate-400">${q.category}</span>
+                            </div>
+                            <span class="text-xs font-serif font-semibold text-amber-200/90">${q.theory}</span>
+                        </div>
+
+                        <h3 class="text-base sm:text-lg font-bold text-white">${q.text}</h3>
+
+                        <div class="p-3.5 rounded-xl bg-indigo-950/50 border border-indigo-500/20 text-xs text-slate-300 leading-relaxed">
+                            <strong class="text-indigo-300 block mb-1">📚 학술적 근거 및 심리학적 사실:</strong>
+                            ${q.academicBasis}
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-xs font-bold text-slate-400">선택지별 심리 행동 해석 (영어 문항/선택지 기준):</p>
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
